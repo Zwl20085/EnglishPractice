@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>English Practice · Your turn</title>
+<style>
+*{box-sizing:border-box}body{background:#f6f3eb;color:#173e37;font:17px/1.5 system-ui;margin:0}main{max-width:720px;margin:auto;padding:5vh 5% 3rem;width:min(100%,850px);padding-inline:clamp(16px,4vw,36px)}
+h1{font:normal clamp(42px,8vw,66px)/1 Georgia;margin:12px 0}small{font-weight:bold;letter-spacing:.16em}
+section{background:white;border-radius:22px;padding:clamp(16px,4vw,28px);margin:22px 0;border:1px solid #dddcd2}
+select,textarea,button{font:inherit;color:inherit;border:1px solid #bccac4;border-radius:10px;padding:10px;background:white;max-width:100%}
+label{display:block;font-size:15px;font-weight:600;margin:12px 0 5px}select,textarea{width:100%}textarea{font:24px/1.35 Georgia;resize:vertical}
+button{cursor:pointer;margin:10px 3px 0 0;padding-inline:16px}button:hover{border-color:#163f35}#play{background:#165646;color:white}#status{font-size:15px;margin-top:10px}summary{cursor:pointer}pre{white-space:pre-wrap;font:16px/1.5 system-ui}
+</style>
+<main>
+<small>ENGLISH PRACTICE</small>
+<h1>Your turn.</h1>
+Listen here, then answer in ChatGPT.
+<section>
+<label for="scene">Where are we?</label><select id="scene"></select>
+<p id="goal"></p>
+<details><summary>Show or replace the line</summary>
+<label for="line">Paste the next ChatGPT reply here</label>
+<textarea id="line" rows="4"></textarea></details>
+<label for="voice">Voice on this device</label><select id="voice"></select>
+<button id="play">▶ Listen</button><button id="slow">Slower</button><button id="stop">Stop</button>
+<div id="status" role="status"></div>
+</section>
+<strong>Start a new chat</strong>
+<p>Paste the scene prompt into ChatGPT. Use voice if available, or dictate your answer. Say “pause” for help or “feedback” to review.</p>
+<button id="copy">Copy scene prompt</button>
+<details id="preview"><summary>Read prompt</summary><pre id="promptText"></pre></details>
+<p>Playback uses your browser’s speech service. Some voices process text online. Use fictional details.</p>
+</main>
+<script>
+const scenes=[
+["London · Restaurant","You’re ordering dinner. Check what the server means before you order.","Hi there! Before we get started, do you have any food allergies?"],
+["Nottingham · Research seminar","You’ve just presented your research. Explain a decision to a colleague.","Thanks for the talk. What made you choose that particular method?"],
+["Birmingham · Coffee break","A colleague offers to make tea. Find out what’s on offer.","I’m putting the kettle on. Fancy a cuppa?"],
+["Manchester · Train station","Buy a ticket to London and check when you can travel back.","Are you after a single or a return?"],
+["Boston · Clothes shop","Return a jumper you bought last week.","Would you like a refund, or do you want to exchange it?"],
+["Chicago · Airport","Check in for a flight and ask about your bag.","Are you checking any bags today?"],
+["Tokyo · Conference","Practise English with another delegate. Find a session to attend together.","Have you decided which talk you’re going to after lunch?"],
+["London · Group chat","Your friend is joking about the weather. Work out what they mean.","Well, that was a lovely summer. All three days of it! Still up for a picnic?"]
+];
+const el=id=>document.getElementById(id), synth=window.speechSynthesis;
+let voices=[],active;
+scenes.forEach(([name],i)=>el('scene').add(new Option(name,i)));
+function stopSpeech(){active=null;synth?.cancel();el('status').textContent=''}
+function changeScene(){
+ stopSpeech();
+ const [name,goal,line]=scenes[el('scene').value];
+ el('goal').textContent=goal;el('line').value=line;
+ el('promptText').textContent=[
+ 'Practise spoken English with me. Scene: '+name+'. My role: '+goal,
+ 'Play the other person. Start with exactly this line and wait: '+line,
+ 'React to what I actually say. Keep each turn to one or two natural sentences with at most one question. Never write my lines. Use local expressions in context and fictional details. Avoid stereotypes and invented cultural facts.',
+ 'If I ask for clarification, explain simply in character. On “slower”, repeat more slowly or in short chunks. On “pause”, explain the tricky phrase or joke and offer two possible answers. On “resume”, repeat the last question.',
+ 'Save corrections for “feedback”. Quote one thing I said, suggest one natural improvement if useful, and invite a retry. Only assess pronunciation if you actually received audio. Ask what felt difficult and adapt the next round.'
+ ].join('\n');
+ el('copy').textContent='Copy scene prompt';
+}
+function refresh(){
+ const menu=el('voice'),old=menu.value;
+ voices=synth?.getVoices().filter(v=>/^en([-_]|$)/i.test(v.lang))||[];
+ menu.replaceChildren(new Option('Default English voice',''));
+ voices.forEach(v=>menu.add(new Option(v.lang+' · '+v.name,v.voiceURI)));
+ menu.value=voices.some(v=>v.voiceURI===old)?old:'';
+}
+function speak(rate){
+ stopSpeech();const line=el('line').value.trim();
+ if(!synth||!line){el('status').textContent=line?'Speech unavailable. Open the line to read it.':'Paste a line first.';return}
+ const u=active=new SpeechSynthesisUtterance(line);
+ const v=voices.find(v=>v.voiceURI===el('voice').value);
+ if(v)u.voice=v;
+ u.lang=v?.lang||(['4','5'].includes(el('scene').value)?'en-US':'en-GB');u.rate=rate;
+ el('status').textContent='Preparing speech…';
+ const timer=setTimeout(()=>{if(active===u)el('status').textContent='Still waiting? Try a different voice or open the line.'},5000);
+ u.onstart=()=>{clearTimeout(timer);if(active===u)el('status').textContent='Listening…'};
+ u.onerror=()=>{clearTimeout(timer);if(active===u)el('status').textContent='Playback failed. Try another voice or open the line.'};
+ u.onend=()=>{if(active===u)el('status').textContent='Your turn. Reply in ChatGPT.'};
+ synth.speak(u);
+}
+el('play').onclick=()=>speak(1);el('slow').onclick=()=>speak(.76);el('stop').onclick=stopSpeech;
+el('scene').onchange=changeScene;
+el('copy').onclick=async()=>{
+ el('preview').open=true;
+ try{await navigator.clipboard.writeText(el('promptText').textContent);el('copy').textContent='Copied'}
+ catch{el('preview').open=true;el('copy').textContent='Select and copy the prompt below'}
+};
+changeScene();refresh();synth?.addEventListener('voiceschanged',refresh);
+</script>
+</html>
