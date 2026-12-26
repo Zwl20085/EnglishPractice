@@ -14,7 +14,7 @@ button{cursor:pointer;margin:10px 3px 0 0;padding-inline:16px}button:hover{borde
 <main>
 <small>ENGLISH PRACTICE</small>
 <h1>Your turn.</h1>
-Listen here, then answer in ChatGPT.
+<div id="intro">Listen here, then answer in ChatGPT.</div>
 <section>
 <label for="scene">Where are we?</label><select id="scene"></select>
 <p id="goal"></p>
@@ -102,4 +102,5 @@ el('copy').onclick=async()=>{
 };
 changeScene();refresh();synth?.addEventListener('voiceschanged',refresh);
 </script>
-</html>
+<script src="live.js"></script></html>
+
