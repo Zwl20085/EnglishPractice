@@ -1,6 +1,6 @@
 # English Practice
 
-Practise a real conversation one turn at a time. Stay in ChatGPT for the conversation and use the optional browser player when you need to hear a text reply.
+Practise a real conversation one turn at a time. Speak hands-free in a browser, or use the optional manual player with ChatGPT.
 
 ## Hands-free conversation on Windows
 
@@ -8,10 +8,17 @@ Install Python (tested with 3.14), an English Windows desktop voice and Codex CL
 
     python -m venv .venv
     .\.venv\Scripts\python -m pip install -r requirements.txt
+    .\.venv\Scripts\python install_voices.py
 
 Double-click Start-Practice.cmd and keep its terminal open. Visit http://127.0.0.1:8765/ in Edge. Choose a scene, press Start conversation and allow the microphone. Wait for Listening, speak, then pause for 1.6 seconds. The first transcription downloads the base.en model if needed. Allow several seconds for each response. Keep the tab visible. Stop, Replay and Slower end hands-free mode. Press Start conversation to resume. Close the terminal to stop the server.
 
-Audio goes to the local Python server and is transcribed in memory with faster-whisper. Windows generates the spoken response using an installed US English voice. The last 20 dialogue entries and scene instructions are sent as text to a new ephemeral read-only Codex CLI run each turn using your account and usage allowance. It does not control a desktop chat. Avoid sensitive information. Stop releases the microphone but an already submitted request may finish. Keep this server on loopback only.
+Audio goes to the local Python server and is transcribed in memory with faster-whisper. Six local British and American voices use [Kokoro ONNX](https://github.com/thewh1teagle/kokoro-onnx/releases/tag/model-files-v1.0). The installer downloads about 121 MB. Windows speech is the fallback. Choose GPT-6 Luna or GPT-6.3 Astra, both at low reasoning effort. The last 20 dialogue entries and scene instructions are sent as text to a new ephemeral read-only Codex CLI run each turn using your account and usage allowance. It does not control a desktop chat. Avoid sensitive information. Stop releases the microphone but an already submitted request may finish. Keep this server on loopback only.
+
+## Conversation review
+
+Try a project meeting, an after-work conversation, or a discussion with a fictional mechanical engineering professor, power electronics professor or head of school. A clear farewell can trigger review automatically. You can also say “end practice” or click **End & review**. **Stop** pauses without scoring.
+
+The review sends up to 100 recent transcript entries to Astra. Clarity, grammar, vocabulary and interaction each contribute 25 points. These are coaching estimates. Check quoted words against what you actually said, since transcription errors can affect the result. Audio delivery and pronunciation are excluded. Changing scenes, refreshing or selecting New session clears the notes.
 
 ## Optional manual mode
 

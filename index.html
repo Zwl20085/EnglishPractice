@@ -10,6 +10,32 @@ section{background:white;border-radius:22px;padding:clamp(16px,4vw,28px);margin:
 select,textarea,button{font:inherit;color:inherit;border:1px solid #bccac4;border-radius:10px;padding:10px;background:white;max-width:100%}
 label{display:block;font-size:15px;font-weight:600;margin:12px 0 5px}select,textarea{width:100%}textarea{font:24px/1.35 Georgia;resize:vertical}
 button{cursor:pointer;margin:10px 3px 0 0;padding-inline:16px}button:hover{border-color:#163f35}#play{background:#165646;color:white}#status{font-size:15px;margin-top:10px}summary{cursor:pointer}pre{white-space:pre-wrap;font:16px/1.5 system-ui}
+
+.live main{max-width:1190px;width:100%;padding-top:26px}
+.live h1{font-size:48px;margin:8px 0}
+.live #intro,.note{font-size:14px;color:#50655f}
+.grid{display:grid;grid-template-columns:1.25fr 1fr;gap:22px;align-items:start}
+.grid>*{min-width:0;overflow-wrap:anywhere}
+.grid aside{background:#123f38;color:#f4f8ed;padding:26px;border-radius:22px;margin:22px 0}
+.grid h2{font:32px Georgia;margin:6px 0 16px}
+.grid aside small{color:#b4dfc2}
+.grid aside p{font-size:16px}
+.grid section{padding:22px}
+.settings{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.settings>div{min-width:0}
+.grid select{font-size:15px}
+.grid label{margin-top:4px}
+#goal{font-size:15px;margin:10px 0}
+#dialog p{margin:10px 0;padding:12px 16px;border-radius:16px;background:#eef4ec}
+#dialog .mine{background:#f9eed9;margin-left:10%}
+#dialog{max-height:32vh;overflow:auto}
+#report progress{display:block;width:100%;accent-color:#b4dfc2;margin:4px 0 13px}
+#report b{color:#c2eacd}
+#report h2{font-size:44px}
+.grid button{font-size:15px}
+#start{background:#165646;color:white}
+#finish{background:#f9e5be;border-color:#edcd91}
+@media(max-width:800px){.grid{display:block}.live h1{font-size:38px}.grid section{padding:14px}.settings{grid-template-columns:1fr}}
 </style>
 <main>
 <small>ENGLISH PRACTICE</small>
@@ -40,7 +66,12 @@ const scenes=[
 ["Boston · Clothes shop","Return a jumper you bought last week.","Would you like a refund, or do you want to exchange it?"],
 ["Chicago · Airport","Check in for a flight and ask about your bag.","Are you checking any bags today?"],
 ["Tokyo · Conference","Practise English with another delegate. Find a session to attend together.","Have you decided which talk you’re going to after lunch?"],
-["London · Group chat","Your friend is joking about the weather. Work out what they mean.","Well, that was a lovely summer. All three days of it! Still up for a picnic?"]
+["London · Group chat","Your friend is joking about the weather. Work out what they mean.","Well, that was a lovely summer. All three days of it! Still up for a picnic?"],
+["Sheffield · Mechanical engineering","Defend a cooling redesign with limited test time.","The simulation looks promising, but we only have the rig for a day. What would you test first?","Prof Helen Ward","A practical experimentalist with dry humour. Ask about measurement uncertainty, then reveal a sensor drift concern. Value honest limits.","bf_emma"],
+["Manchester · Power electronics","Discuss an inverter prototype with a senior colleague.","We gained half a point in efficiency, but the emissions look worse. Would you still back the new switching strategy?","Prof Marcus Reed","Curious, direct and open to being challenged. Explore switching losses, EMI and evidence. Offer a competing hypothesis when appropriate.","am_michael"],
+["Nottingham · Head of school","Make a case for protecting time for research.","I can free up a day a week for the pilot, but someone has to cover the lab. How would you make that work?","Prof David Ellis","Diplomatic, time-poor head of school. Balance workload fairness and impact. Ask for a concrete agreement with a review date.","bm_george"],
+["Birmingham · After work","Talk honestly about ambition, friendship and boundaries.","I turned down a promotion last week. I thought I’d feel relieved, but I keep wondering if I made a mistake.","Maya","A close friend with wry humour. Share a concern about losing time with family. Explore values without turning this into counselling.","af_heart"],
+["Leeds · Project meeting","Resolve a disagreement without damaging a working relationship.","I saw the deadline moved again. I wish you’d checked with me first, because I’ve already promised the team a demo.","Sam","A candid project partner who cares about trust. Explore consequences and negotiate a smaller demo.","am_puck"]
 ];
 const el=id=>document.getElementById(id), synth=window.speechSynthesis;
 let voices=[],active;
