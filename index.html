@@ -70,13 +70,26 @@ function speak(rate){
  stopSpeech();const line=el('line').value.trim();
  if(!synth||!line){el('status').textContent=line?'Speech unavailable. Open the line to read it.':'Paste a line first.';return}
  const u=active=new SpeechSynthesisUtterance(line);
- const v=voices.find(v=>v.voiceURI===el('voice').value);
+ const preferred=['4','5'].includes(el('scene').value)?'en-US':'en-GB';
+ const local=voices.filter(v=>v.localService);
+ const fallback=local.find(v=>v.lang===preferred)||local[0];
+ const v=voices.find(v=>v.voiceURI===el('voice').value)||fallback;
  if(v)u.voice=v;
- u.lang=v?.lang||(['4','5'].includes(el('scene').value)?'en-US':'en-GB');u.rate=rate;
+ u.lang=v?.lang||preferred;u.rate=rate;
  el('status').textContent='Preparing speech…';
  const timer=setTimeout(()=>{if(active===u)el('status').textContent='Still waiting? Try a different voice or open the line.'},5000);
  u.onstart=()=>{clearTimeout(timer);if(active===u)el('status').textContent='Listening…'};
- u.onerror=()=>{clearTimeout(timer);if(active===u)el('status').textContent='Playback failed. Try another voice or open the line.'};
+ u.onerror=e=>{
+  clearTimeout(timer);
+  if(active!==u)return;
+  if(fallback && v!==fallback){
+   el('voice').value=fallback.voiceURI;
+   speak(rate);
+   return;
+  }
+  el('line').parentElement.open=true;
+  el('status').textContent='Speech error ('+e.error+'). Open index.html in Microsoft Edge and select an installed English voice such as Zira.';
+ };
  u.onend=()=>{if(active===u)el('status').textContent='Your turn. Reply in ChatGPT.'};
  synth.speak(u);
 }
